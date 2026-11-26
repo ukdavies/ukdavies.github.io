@@ -63,7 +63,7 @@ footer a { color: var(--body); }
 .unlock button { font: 600 15px var(--font); color: var(--bg); background: var(--sage); border: 0; border-radius: 12px; padding: 0 22px; cursor: pointer; }
 .pw-msg { min-height: 1.6em; margin: 10px 0 0; font-size: 14px; color: var(--bad); }
 html { scroll-behavior: smooth; }
-.rag { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+.rag { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
 .rag a { display: block; padding: 12px 14px; border: 1px solid var(--line); border-left-width: 4px; border-radius: 12px; background: var(--card); color: var(--body); text-decoration: none; font-size: 13.5px; line-height: 1.4; }
 .rag a:hover, .rag a:focus-visible { background: rgba(255,255,255,0.07); }
 .rag a.s-ok { border-left-color: var(--ok); } .rag a.s-warn { border-left-color: var(--warn); } .rag a.s-bad { border-left-color: var(--bad); } .rag a.s-idle { border-left-color: var(--idle); }
@@ -212,7 +212,6 @@ h2:target, .task:target { outline: 2px solid var(--sage); outline-offset: 4px; b
     h.push('<div class="banner ' + bcls + '"><span class="dot"></span><div>' + esc(btxt) +
       '<small>' + (stale ? 'Last refreshed ' + esc(ago(data.generated)) + '. The hourly GitHub job may be failing. ' : '') +
       since.length + ' runs in the past 24 hours, ' + pub + ' published an update.</small></div></div>');
-    var ragAt = h.length;
 
     h.push('<h2 id="sec-tasks">Tasks</h2><div class="tasks">');
     statuses.forEach(function (x) {
@@ -295,7 +294,7 @@ h2:target, .task:target { outline: 2px solid var(--sage); outline-offset: 4px; b
     var wfErr = data.workflows && data.workflows.error;
     tiles.push({ cls: failing.length ? 's-bad' : (wfErr || failedDay) ? 's-warn' : 's-ok', k: 'GitHub jobs', href: '#sec-github',
       v: failing.length ? failing.join(', ') + ' failing' : wfErr ? 'Could not check' : failedDay ? failedDay + ' failed in 24 hours, since recovered' : 'All passing' });
-    h.splice(ragAt, 0, '<nav class="rag" aria-label="Summary">' + tiles.map(function (x) {
+    h.unshift('<nav class="rag" aria-label="Summary">' + tiles.map(function (x) {
       return '<a class="' + x.cls + '" href="' + x.href + '"><span class="k"><span class="dot"></span>' + esc(x.k) + '<span class="r">' + RAGW[x.cls] + '</span></span><span class="v">' + esc(x.v) + '</span></a>';
     }).join('') + '</nav>');
     app.innerHTML = h.join('');
