@@ -62,6 +62,18 @@ footer a { color: var(--body); }
 .unlock input:focus { outline: 2px solid var(--sage); outline-offset: 1px; }
 .unlock button { font: 600 15px var(--font); color: var(--bg); background: var(--sage); border: 0; border-radius: 12px; padding: 0 22px; cursor: pointer; }
 .pw-msg { min-height: 1.6em; margin: 10px 0 0; font-size: 14px; color: var(--bad); }
+html { scroll-behavior: smooth; }
+.rag { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+.rag a { display: block; padding: 12px 14px; border: 1px solid var(--line); border-left-width: 4px; border-radius: 12px; background: var(--card); color: var(--body); text-decoration: none; font-size: 13.5px; line-height: 1.4; }
+.rag a:hover, .rag a:focus-visible { background: rgba(255,255,255,0.07); }
+.rag a.s-ok { border-left-color: var(--ok); } .rag a.s-warn { border-left-color: var(--warn); } .rag a.s-bad { border-left-color: var(--bad); } .rag a.s-idle { border-left-color: var(--idle); }
+.rag .k { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 700; font-size: 14.5px; }
+.rag .r { margin-left: auto; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.rag .s-ok .r { color: var(--ok); } .rag .s-warn .r { color: var(--warn); } .rag .s-bad .r { color: var(--bad); } .rag .s-idle .r { color: var(--muted); }
+.rag .v { display: block; margin-top: 4px; }
+h2[id], .task[id] { scroll-margin-top: 16px; }
+h2:target, .task:target { outline: 2px solid var(--sage); outline-offset: 4px; border-radius: 6px; }
+@media (max-width: 640px) { .rag { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } details.run .body { margin-left: 0; } details.run .t { min-width: 78px; } }
 </style>
 </head>
@@ -200,11 +212,12 @@ footer a { color: var(--body); }
     h.push('<div class="banner ' + bcls + '"><span class="dot"></span><div>' + esc(btxt) +
       '<small>' + (stale ? 'Last refreshed ' + esc(ago(data.generated)) + '. The hourly GitHub job may be failing. ' : '') +
       since.length + ' runs in the past 24 hours, ' + pub + ' published an update.</small></div></div>');
+    var ragAt = h.length;
 
-    h.push('<h2>Tasks</h2><div class="tasks">');
+    h.push('<h2 id="sec-tasks">Tasks</h2><div class="tasks">');
     statuses.forEach(function (x) {
       var t = x.t, s = x.s, l = s.last;
-      h.push('<div class="task ' + s.cls + '"><div class="top"><span class="dot"></span><span class="name">' + esc(t.task) + '</span><span class="pill">' + esc(s.label) + '</span></div>' +
+      h.push('<div class="task ' + s.cls + '" id="task-' + esc(t.slug) + '"><div class="top"><span class="dot"></span><span class="name">' + esc(t.task) + '</span><span class="pill">' + esc(s.label) + '</span></div>' +
         '<div class="meta">' + esc(t.when) + ' · Last run: ' + (l ? esc(when(l.finished || l.started)) : 'none logged') + (s.next ? ' · Next: ' + esc(when(s.next.toISOString())) : '') + '</div>' +
         (s.note ? '<div class="sum">' + esc(s.note) + '</div>' : '') +
         (l && l.summary ? '<div class="sum">' + esc(l.summary) + '</div>' : '') +
@@ -228,16 +241,17 @@ footer a { color: var(--body); }
       if (w.conclusion === 'failure' && Date.now() - new Date(w.createdAt) < 7 * 864e5)
         issues.push({ c: 'bad', r: { task: 'GitHub: ' + w.workflowName, finished: w.createdAt }, k: 'Workflow failed', m: '<a href="' + esc(w.url) + '">Open the run on GitHub</a>', html: true });
     });
-    h.push('<h2>Errors in the past 7 days</h2>');
+    h.push('<h2 id="sec-errors">Errors in the past 7 days</h2>');
     if (!issues.length) h.push('<p class="muted">None.</p>');
     issues.forEach(function (i) { h.push('<div class="issue ' + i.c + '"><span class="when">' + esc(i.k) + ' · ' + esc(i.r.task) + (i.r.finished ? ' · ' + esc(when(i.r.finished)) : '') + '</span>' + (i.html ? i.m : esc(i.m)) + '</div>'); });
 
     // site and GitHub
     var s = data.site || {};
-    h.push('<h2>Live site</h2><div class="grid2">');
+    h.push('<h2 id="sec-site">Live site</h2><div class="grid2">');
     h.push('<div class="kv"><b>Headlines</b>' + (s.headlines_error ? '<span style="color:var(--bad)">Could not read: ' + esc(s.headlines_error) + '</span>' :
       'Edition ' + esc(s.edition) + ', updated ' + esc(s.updated ? when(s.updated) + ' (' + ago(s.updated) + ')' : '–') + '<br>' + esc(s.headlines) + ' headlines · ' + esc(s.outages) + ' outages · ' + esc(s.breaches) + ' breaches') + '</div>');
     h.push('<div class="kv"><b>Funding</b>' + (s.funding_error ? '<span style="color:var(--bad)">Could not read: ' + esc(s.funding_error) + '</span>' : 'Week ending ' + esc(s.funding_week_end)) + '</div>');
+    h.push('</div><h2 id="sec-github">GitHub jobs</h2><div class="grid2">');
     var latest = {}; wf.forEach(function (w) { if (!latest[w.workflowName] && w.status === 'completed') latest[w.workflowName] = w; });
     Object.keys(latest).sort().forEach(function (n) {
       var w = latest[n], c = w.conclusion === 'success' ? 's-ok' : (w.conclusion === 'cancelled' || w.conclusion === 'skipped') ? 's-idle' : 's-bad';
@@ -247,7 +261,7 @@ footer a { color: var(--body); }
     h.push('</div><p class="muted" style="font-size:13.5px;margin-top:10px"><a href="https://techwire.nuffieldconsulting.com/">techwire.nuffieldconsulting.com</a> · <a href="https://github.com/ukdavies/tech-wire/tree/ops-log/runs">Raw log on GitHub</a></p>');
 
     // recent runs
-    h.push('<h2>Recent runs</h2>');
+    h.push('<h2 id="sec-runs">Recent runs</h2>');
     if (!runs.length) h.push('<p class="muted">Nothing logged yet.</p>');
     var lastDay = '';
     runs.slice(0, 120).forEach(function (r) {
@@ -263,6 +277,27 @@ footer a { color: var(--body); }
         (Object.keys(r.counts || {}).length ? '<p style="margin:8px 0 2px" class="muted">Counts</p><pre>' + esc(Object.keys(r.counts).map(function (k) { return k + ': ' + JSON.stringify(r.counts[k]); }).join('\n')) + '</pre>' : '') +
         '</div></details>');
     });
+    // top-level RAG row (Andy, 26 Nov 2026): one light per section, each linking down to it
+    var RAGW = { 's-ok': 'Green', 's-warn': 'Amber', 's-bad': 'Red', 's-idle': 'Grey' };
+    var tiles = [];
+    var firstProb = statuses.filter(function (x) { return x.s.cls === 's-bad'; })[0] || statuses.filter(function (x) { return x.s.cls === 's-warn'; })[0];
+    tiles.push({ cls: bad ? 's-bad' : warn ? 's-warn' : 's-ok', k: 'Tasks', href: firstProb ? '#task-' + firstProb.t.slug : '#sec-tasks',
+      v: bad ? bad + (bad === 1 ? ' needs' : ' need') + ' attention' + (warn ? ', ' + warn + ' to look at' : '') : warn ? warn + ' to look at' : 'All ' + statuses.length + ' on schedule' });
+    var recent = issues.filter(function (i) { return i.r.finished && Date.now() - new Date(i.r.finished) < 864e5; }).length;
+    tiles.push({ cls: !issues.length ? 's-ok' : recent ? 's-bad' : 's-warn', k: 'Errors', href: '#sec-errors',
+      v: !issues.length ? 'None in 7 days' : issues.length + ' in 7 days, ' + (recent ? recent + ' in the last 24 hours' : 'none in the last 24 hours') });
+    var age = s.updated ? (Date.now() - new Date(s.updated)) / 3600e3 : null;
+    var fundAge = s.funding_week_end ? (Date.now() - new Date(s.funding_week_end + 'T23:59:59Z')) / 864e5 : null;
+    tiles.push({ cls: (s.headlines_error || s.funding_error || age == null || age > 12) ? 's-bad' : (age > 7 || fundAge == null || fundAge > 9) ? 's-warn' : 's-ok', k: 'Live site', href: '#sec-site',
+      v: s.headlines_error ? 'Problem found' : s.funding_error ? 'Funding data unreadable' : age == null ? 'No update time' : 'Updated ' + ago(s.updated) + (fundAge == null || fundAge > 9 ? ', funding out of date' : '') });
+    var failing = Object.keys(latest).filter(function (n) { return ['success', 'cancelled', 'skipped'].indexOf(latest[n].conclusion) < 0; });
+    var failedDay = wf.filter(function (w) { return w.conclusion === 'failure' && Date.now() - new Date(w.createdAt) < 864e5; }).length;
+    var wfErr = data.workflows && data.workflows.error;
+    tiles.push({ cls: failing.length ? 's-bad' : (wfErr || failedDay) ? 's-warn' : 's-ok', k: 'GitHub jobs', href: '#sec-github',
+      v: failing.length ? failing.join(', ') + ' failing' : wfErr ? 'Could not check' : failedDay ? failedDay + ' failed in 24 hours, since recovered' : 'All passing' });
+    h.splice(ragAt, 0, '<nav class="rag" aria-label="Summary">' + tiles.map(function (x) {
+      return '<a class="' + x.cls + '" href="' + x.href + '"><span class="k"><span class="dot"></span>' + esc(x.k) + '<span class="r">' + RAGW[x.cls] + '</span></span><span class="v">' + esc(x.v) + '</span></a>';
+    }).join('') + '</nav>');
     app.innerHTML = h.join('');
   }
 
