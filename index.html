@@ -8,9 +8,9 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  // ?internal=1 marks this browser as Andy's own (excluded in GA); ?internal=0 clears it.
-  window.NC_TT={};(function(){try{var s=location.search;if(/[?&]internal=1(&|$)/.test(s))localStorage.setItem('nc_internal','1');else if(/[?&]internal=0(&|$)/.test(s))localStorage.removeItem('nc_internal');if(localStorage.getItem('nc_internal')==='1')window.NC_TT.traffic_type='internal';}catch(e){}})();
-  gtag('config', 'G-SHE5HNL1FH',window.NC_TT);
+  // ?internal=1 marks this browser as Andy's own (it then sends nothing to GA); ?internal=0 clears it.
+  (function(){try{var s=location.search;if(/[?&]internal=1(&|$)/.test(s))localStorage.setItem('nc_internal','1');else if(/[?&]internal=0(&|$)/.test(s))localStorage.removeItem('nc_internal');if(localStorage.getItem('nc_internal')==='1')window['ga-disable-G-E2WL82CVK5']=window['ga-disable-G-1D96TVLS00']=window['ga-disable-G-SHE5HNL1FH']=true;}catch(e){}})();
+  gtag('config', 'G-SHE5HNL1FH');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Andy Davies · Technology leader</title>
